@@ -9,7 +9,20 @@ export function loadFaceModels() {
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
       faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
       faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
-    ]).then(() => undefined);
+    ]).then(async () => {
+      // The first inference compiles the model graphs and runs several times slower
+      // than the rest — pay that cost on a blank canvas at load time, not on the
+      // person's first real capture.
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 224;
+        canvas.height = 224;
+        canvas.getContext('2d')?.fillRect(0, 0, 224, 224);
+        await faceapi.detectSingleFace(canvas, detectorOptions).withFaceLandmarks().withFaceDescriptor();
+      } catch {
+        // Warm-up is best-effort; real captures still work without it.
+      }
+    });
   }
   return loadPromise;
 }

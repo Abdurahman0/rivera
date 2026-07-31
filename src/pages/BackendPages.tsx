@@ -393,7 +393,8 @@ export function AttendanceKioskPage() {
     intentRef.current = nextIntent;
     setIntent(nextIntent);
     setPhase('countdown');
-    void cameraRef.current?.capture(2000);
+    // Short countdown: enough to face the camera without making every check-in feel slow.
+    void cameraRef.current?.capture(700);
   }
 
   const handleCaptureFail = useCallback(() => {

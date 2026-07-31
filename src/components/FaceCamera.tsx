@@ -42,7 +42,13 @@ export const FaceCamera = forwardRef<FaceCameraHandle, FaceCameraProps>(function
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas || video.readyState < 2) { onCaptureFail?.(); return; }
-    const descriptor = await computeFaceDescriptor(video);
+    // A single frame can miss (blink, motion blur) — retry a couple of times before
+    // failing the whole attempt and forcing the person to start over.
+    let descriptor: number[] | null = null;
+    for (let attempt = 0; attempt < 3 && !descriptor; attempt++) {
+      if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 250));
+      descriptor = await computeFaceDescriptor(video);
+    }
     if (!descriptor) { onCaptureFail?.(); return; }
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
