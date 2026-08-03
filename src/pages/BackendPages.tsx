@@ -380,12 +380,25 @@ export function AttendanceKioskPage() {
   const [phase, setPhase] = useState<KioskPhase>('setup');
   const [intent, setIntent] = useState<AttendanceIntent | null>(null);
   const [message, setMessage] = useState<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
+  const [setupError, setSetupError] = useState('');
+  const [verifying, setVerifying] = useState(false);
 
-  function start(event: React.FormEvent) {
+  async function start(event: React.FormEvent) {
     event.preventDefault();
-    if (!deviceToken.trim()) return;
-    window.localStorage.setItem(KIOSK_TOKEN_KEY, deviceToken.trim());
-    setPhase('ready');
+    const token = deviceToken.trim();
+    if (!token || verifying) return;
+    setVerifying(true);
+    setSetupError('');
+    try {
+      // A mistyped token is rejected right here, not on the first face capture.
+      await api.post('/attendance-events/verify/', { device_token: token });
+      window.localStorage.setItem(KIOSK_TOKEN_KEY, token);
+      setPhase('ready');
+    } catch (requestError) {
+      setSetupError(apiErrorMessage(requestError, t));
+    } finally {
+      setVerifying(false);
+    }
   }
 
   function beginCapture(nextIntent: AttendanceIntent) {
@@ -433,9 +446,10 @@ export function AttendanceKioskPage() {
     return <main className="grid min-h-screen place-items-center bg-background-default p-4">
       <div className="w-full max-w-lg rounded-[28px] bg-surface-card p-6 shadow-xl ring-1 ring-border-soft/50">
         <div className="mb-6 flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-xl font-black text-primary-foreground">R</span><div><p className="text-[11px] font-bold uppercase tracking-wide text-primary">{t('kiosk.brand')}</p><h1 className="text-2xl font-extrabold text-text-primary">{t('kiosk.title')}</h1></div></div>
-        <form onSubmit={start} className="grid gap-4">
-          <label className="grid gap-1.5 text-sm font-bold text-text-secondary">{t('kiosk.deviceTokenLabel')}<input value={deviceToken} onChange={event => setDeviceToken(event.target.value)} required type="password" className="h-12 rounded-xl border border-border-soft bg-surface-subtle px-3 text-text-primary outline-none focus:border-primary" /></label>
-          <button className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-primary-foreground">{t('kiosk.startButton')}</button>
+        <form onSubmit={event => void start(event)} className="grid gap-4">
+          <label className="grid gap-1.5 text-sm font-bold text-text-secondary">{t('kiosk.deviceTokenLabel')}<input value={deviceToken} onChange={event => { setDeviceToken(event.target.value); setSetupError(''); }} required type="password" className="h-12 rounded-xl border border-border-soft bg-surface-subtle px-3 text-text-primary outline-none focus:border-primary" /></label>
+          {setupError ? <p className="m-0 rounded-xl bg-danger-bg px-3 py-2.5 text-sm font-semibold text-danger">{setupError}</p> : null}
+          <button disabled={verifying} className="h-12 w-full rounded-xl bg-primary text-sm font-bold text-primary-foreground disabled:opacity-60">{verifying ? t('common.loading') : t('kiosk.startButton')}</button>
         </form>
         <a href="/login" className="mt-4 block text-center text-xs font-bold text-text-muted">{t('kiosk.adminLogin')}</a>
       </div>
