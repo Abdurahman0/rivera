@@ -83,6 +83,7 @@ type Translator = (key: string, options?: Record<string, unknown>) => string;
 
 const BACKEND_ERROR_TRANSLATIONS: Record<string, string> = {
   'insufficient material stock': 'errors.insufficientMaterialStock',
+  'this device token is already in use.': 'errors.deviceTokenTaken',
   'insufficient finished goods stock': 'errors.insufficientFinishedGoodsStock',
   'only approved payroll can be unlocked': 'errors.payrollUnlockOnlyApproved',
   'only approved payroll can be marked as paid': 'errors.payrollPayOnlyApproved',

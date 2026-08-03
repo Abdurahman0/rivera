@@ -188,7 +188,10 @@ export const systemConfigs: Record<string, ResourceConfig> = {
   },
   devices: {
     resource: resources.attendanceDevices, title: title('devices'), description: description('devices'),
-    fields: [{ name: 'name', label: f('name'), required: true, table: true }, { name: 'token', label: f('deviceToken'), required: true, table: true }, { name: 'is_active', label: f('active'), type: 'checkbox', table: true }, { name: 'last_seen_at', label: f('lastSeen'), type: 'datetime-local', readOnly: true, table: true }],
+    // token is deliberately NOT required: the backend demands it on create but on edit an
+    // empty field means "keep the current token" — a required input would force re-typing
+    // it on every rename and silently invalidate the kiosk's saved token.
+    fields: [{ name: 'name', label: f('name'), required: true, table: true }, { name: 'token', label: f('deviceTokenKeep'), omitEmpty: true }, { name: 'is_active', label: f('active'), type: 'checkbox', table: true }, { name: 'last_seen_at', label: f('lastSeen'), type: 'datetime-local', readOnly: true, table: true }],
   },
   audit: {
     resource: resources.auditLogs, title: title('audit'), description: description('audit'), readOnly: true,

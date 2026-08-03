@@ -418,7 +418,7 @@ export function AttendanceKioskPage() {
         ? { tone: 'success', text: response.event_type === 'check_out' ? t('kiosk.recordedOut', { name, time }) : t('kiosk.recordedIn', { name, time }) }
         : { tone: 'warning', text: t('kiosk.faceNotRecognized') });
     } catch (requestError) {
-      setMessage({ tone: 'danger', text: requestError instanceof Error ? requestError.message : t('kiosk.checkFailed') });
+      setMessage({ tone: 'danger', text: apiErrorMessage(requestError, t) });
     } finally {
       setPhase('result');
       window.setTimeout(() => {

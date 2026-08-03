@@ -23,6 +23,8 @@ export interface ResourceField {
   type?: 'text' | 'number' | 'date' | 'time' | 'datetime-local' | 'textarea' | 'select' | 'checkbox' | 'json' | 'file' | 'password' | 'month' | 'money';
   required?: boolean;
   nullable?: boolean;
+  /** Secret-style fields (device token): an empty input means "keep the stored value" — the key is omitted from the payload entirely. */
+  omitEmpty?: boolean;
   readOnly?: boolean;
   table?: boolean;
   step?: string;
@@ -237,6 +239,8 @@ export function ApiResourceManager({ config, actions = [], headerActions, extraP
             payload[field.name] = (element as HTMLInputElement).checked;
           } else if (field.type === 'json') {
             payload[field.name] = element.value.trim() ? JSON.parse(element.value) : {};
+          } else if (field.omitEmpty && element.value === '') {
+            continue;
           } else if (field.nullable && element.value === '') {
             payload[field.name] = null;
           } else {

@@ -1888,7 +1888,8 @@
       "balance": "Balans",
       "order": "Buyurtma",
       "objectType": "Obyekt turi",
-      "image": "Rasm"
+      "image": "Rasm",
+      "deviceTokenKeep": "Qurilma tokeni (almashtirish uchun yangisini kiriting)"
     },
     "resources": {
       "deliveries": {
@@ -2296,11 +2297,12 @@
     "approvalAlreadyReviewed": "Bu so'rov allaqachon ko'rib chiqilgan",
     "quantityDateRequired": "Miqdor va sana kiritilishi shart",
     "reasonRequired": "Sabab kiritilishi shart",
-    "invalidDevice": "Qurilma noto'g'ri yoki ro'yxatdan o'tmagan",
+    "invalidDevice": "Qurilma tokeni noto'g'ri yoki qurilma faol emas. Tizim → Davomat qurilmalarida tekshiring va kioskda tokenni qayta kiriting.",
     "invalidRefreshToken": "Sessiya muddati tugagan — qaytadan kiring",
     "directChangeNotAllowed": "To'g'ridan-to'g'ri o'zgartirish mumkin emas — maxsus amaldan foydalaning",
     "permissionOnlySuperadmin": "Huquqlarni faqat superadmin boshqara oladi",
-    "permissionSuperadminLocked": "Superadmin huquqlarini o'zgartirib bo'lmaydi"
+    "permissionSuperadminLocked": "Superadmin huquqlarini o'zgartirib bo'lmaydi",
+    "deviceTokenTaken": "Bu token boshqa qurilmada ishlatilgan — boshqasini kiriting."
   },
   "usersManager": {
     "hint": "Foydalanuvchini bosib huquqlarini ko'ring; tahrirlashda huquqlar ro'yxatidan belgilanadi.",
